@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#006634">
+<title>Frutisabor Pedidos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --verde: #006634;
+    --verde-esc: #004d27;
+    --verde-claro: #e6f2ec;
+    --verde-linha: #cfe3d8;
+    --amarelo: #f5c510;
+    --amarelo-claro: #fff6d1;
+    --amarelo-esc: #7a5d00;
+    --vermelho: #c62828;
+    --vermelho-claro: #fdecea;
+    --fundo: #f3f6f4;
+    --texto: #15231b;
+    --cinza: #5d6b63;
+    --borda: #dfe7e2;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: var(--fundo); color: var(--texto);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  input, textarea, select { font: inherit; color: inherit; }
+
+  /* topo */
+  .topo { position: sticky; top: 0; z-index: 10; background: var(--verde); color: #fff;
+    padding-top: env(safe-area-inset-top); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .topo-linha { display: flex; align-items: center; gap: 10px; padding: 10px 14px 8px; max-width: 720px; margin: 0 auto; }
+  .topo img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--amarelo); background: var(--verde); }
+  .topo h1 { font-size: 18px; margin: 0; flex: 1; letter-spacing: .3px; }
+  .topo h1 small { display: block; font-weight: 400; font-size: 12px; opacity: .85; }
+  .btn-novo { background: var(--amarelo); color: #1c1c00; font-weight: 700; padding: 10px 14px; border-radius: 10px; white-space: nowrap; }
+  .abas { display: flex; max-width: 720px; margin: 0 auto; }
+  .abas button { flex: 1; padding: 12px 8px; color: #fff; opacity: .7; font-weight: 600; border-bottom: 4px solid transparent; }
+  .abas button.ativa { opacity: 1; border-bottom-color: var(--amarelo); }
+  .abas .conta { display: inline-block; min-width: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: rgba(255,255,255,.22); font-size: 13px; }
+
+  .faixa { display: none; background: var(--amarelo-claro); color: var(--amarelo-esc); text-align: center; font-size: 14px; padding: 8px 12px; font-weight: 600; }
+  .faixa.mostra { display: block; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 14px 12px; }
+  .vazio { text-align: center; color: var(--cinza); padding: 56px 20px; }
+  .vazio b { display: block; font-size: 18px; color: var(--texto); margin-bottom: 6px; }
+
+  /* cartão */
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 16px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .card-topo { background: var(--verde-claro); padding: 12px 14px; border-bottom: 1px solid var(--verde-linha); position: relative; }
+  .card-num { display: inline-block; background: var(--verde); color: #fff; font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 20px; }
+  .card-topo h2 { margin: 6px 44px 2px 0; font-size: 20px; line-height: 1.2; }
+  .card-topo p { margin: 2px 0; font-size: 15px; color: #2c3d33; }
+  .card-topo .sit { font-size: 13px; color: var(--cinza); }
+  .card-topo mark { background: var(--amarelo); color: #1c1c00; font-weight: 700; padding: 0 5px; border-radius: 4px; }
+  .btn-menu { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; font-size: 24px; line-height: 1; color: var(--verde-esc); border-radius: 50%; }
+
+  .progresso { padding: 10px 14px 0; font-size: 14px; font-weight: 600; color: var(--cinza); display: flex; align-items: center; gap: 10px; }
+  .barra { flex: 1; height: 8px; border-radius: 4px; background: #e4ebe7; overflow: hidden; }
+  .barra i { display: block; height: 100%; background: var(--verde); border-radius: 4px; transition: width .2s; }
+  .progresso.completo { color: var(--verde); }
+
+  .aviso { margin: 12px 14px 0; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+  .aviso.alerta { background: var(--amarelo-claro); border: 1px solid var(--amarelo); color: #4d3b00; font-weight: 600; }
+  .aviso.obs { background: #f1f4f2; border: 1px solid var(--borda); color: #37473d; }
+
+  .grupo { margin: 14px 0 0; }
+  .grupo h3 { margin: 0; padding: 0 14px 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--verde); }
+  .grupo.parceiro h3 { color: #8a5a00; }
+  .itens { list-style: none; margin: 0; padding: 0; }
+  .item { display: grid; grid-template-columns: 44px 62px 1fr; align-items: center; gap: 4px 10px; padding: 10px 14px; border-top: 1px solid #eef2ef; cursor: pointer; user-select: none; }
+  .item:active { background: #f4f8f5; }
+  .check { width: 40px; height: 40px; border-radius: 10px; border: 3px solid #9fb3a7; background: #fff; display: grid; place-items: center; }
+  .check svg { width: 26px; height: 26px; opacity: 0; }
+  .item.ok .check { background: var(--verde); border-color: var(--verde); }
+  .item.ok .check svg { opacity: 1; }
+  .qtd { font-size: 22px; font-weight: 800; text-align: center; line-height: 1; color: var(--verde-esc); }
+  .qtd small { display: block; font-size: 13px; font-weight: 600; color: var(--cinza); margin-top: 2px; }
+  .nome { font-size: 18px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .item.ok .nome, .item.ok .qtd { color: #8a978f; }
+  .item.ok .nome span { text-decoration: line-through; }
+  .item-extra { grid-column: 3; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 13px; }
+  .origem { color: #8a5a00; font-weight: 600; }
+  .pego { color: #8a5a00; font-weight: 700; background: var(--amarelo-claro); padding: 2px 8px; border-radius: 6px; }
+  .btn-outro { color: var(--cinza); text-decoration: underline; padding: 6px 0; font-size: 13px; }
+
+  .totais { margin: 12px 14px 0; padding-top: 10px; border-top: 1px dashed var(--borda); font-size: 14px; color: #37473d; }
+  .card-acoes { padding: 14px; }
+  .btn { display: block; width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 17px; text-align: center; }
+  .btn.verde { background: var(--verde); color: #fff; }
+  .btn.amarelo { background: var(--amarelo); color: #1c1c00; }
+  .btn.contorno { background: #fff; border: 2px solid var(--verde); color: var(--verde); }
+  .btn.perigo { background: #fff; border: 2px solid var(--vermelho); color: var(--vermelho); }
+  .btn.liso { color: var(--cinza); font-weight: 600; }
+  .btn[disabled] { opacity: .55; }
+
+  /* concluídos */
+  .card.feito .card-topo { background: #f1f4f2; border-bottom-color: var(--borda); }
+  .card.feito .card-num { background: #5d6b63; }
+  .feito-quando { font-size: 13px; color: var(--verde); font-weight: 700; }
+  .lista-feita { list-style: none; margin: 0; padding: 8px 14px 0; font-size: 15px; }
+  .lista-feita li { padding: 5px 0; border-top: 1px solid #eef2ef; display: flex; gap: 8px; align-items: baseline; }
+  .lista-feita li:first-child { border-top: 0; }
+  .lista-feita .v { color: var(--verde); font-weight: 800; width: 18px; }
+  .lista-feita .faltou { color: var(--vermelho); font-weight: 700; }
+  .lista-feita .faltou .v { color: var(--vermelho); }
+  .lista-feita .etq { background: var(--vermelho); color: #fff; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 4px; letter-spacing: .5px; }
+  .lista-feita em { font-style: normal; color: #8a5a00; font-size: 13px; }
+
+  /* modal / folha */
+  .fundo-modal { position: fixed; inset: 0; z-index: 50; background: rgba(8,24,15,.55); display: none; align-items: flex-end; justify-content: center; }
+  .fundo-modal.aberto { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto; }
+  @media (min-width: 560px) { .fundo-modal { align-items: center; } .modal { border-radius: 20px; } }
+  .modal h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; }
+  .modal p { margin: 6px 0 12px; color: #37473d; }
+  .modal .btn { margin-top: 10px; }
+  .modal .icone { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; margin: 0 auto 10px; background: var(--amarelo-claro); }
+  .modal.centro { text-align: center; }
+  .faltam { text-align: left; background: var(--vermelho-claro); border: 2px solid var(--vermelho); border-radius: 12px; padding: 10px 14px; margin: 10px 0 4px; }
+  .faltam b { color: var(--vermelho); display: block; margin-bottom: 4px; }
+  .faltam ul { margin: 0; padding-left: 20px; color: var(--vermelho); font-weight: 700; font-size: 17px; }
+  .faltam li { margin: 3px 0; }
+  .campo { display: block; margin: 10px 0; }
+  .campo span { display: block; font-size: 13px; font-weight: 700; color: var(--cinza); margin-bottom: 4px; }
+  .campo input, .campo textarea, .campo select, .ed-item input, .ed-item select {
+    width: 100%; padding: 11px 12px; border: 1.5px solid #c4d1c9; border-radius: 10px; background: #fff; }
+  .campo input:focus, .campo textarea:focus, .ed-item input:focus { outline: 2px solid var(--verde); border-color: var(--verde); }
+  textarea { resize: vertical; }
+
+  /* editor de pedido (tela cheia) */
+  .editor { position: fixed; inset: 0; z-index: 40; background: var(--fundo); display: none; flex-direction: column; }
+  .editor.aberto { display: flex; }
+  .editor-topo { background: var(--verde); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; display: flex; align-items: center; gap: 8px; }
+  .editor-topo h2 { margin: 0; font-size: 18px; flex: 1; }
+  .editor-topo button { color: #fff; padding: 8px 10px; font-weight: 600; }
+  .editor-corpo { flex: 1; overflow: auto; padding: 14px 12px 24px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .editor-pe { background: #fff; border-top: 1px solid var(--borda); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .editor-pe .btn { max-width: 696px; margin: 0 auto; }
+  #colar { width: 100%; min-height: 46vh; padding: 12px; border: 1.5px solid #c4d1c9; border-radius: 12px; background: #fff; font-size: 15px; }
+  .dica { font-size: 14px; color: var(--cinza); margin: 0 0 10px; }
+  .nota { padding: 10px 12px; border-radius: 10px; font-size: 14px; margin-bottom: 12px; font-weight: 600; }
+  .nota.info { background: var(--verde-claro); border: 1px solid var(--verde-linha); color: var(--verde-esc); }
+  .nota.atencao { background: var(--amarelo-claro); border: 1px solid var(--amarelo); color: #4d3b00; }
+  .bloco { background: #fff; border: 1px solid var(--borda); border-radius: 14px; padding: 6px 12px 12px; margin-bottom: 12px; }
+  .bloco h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .6px; color: var(--verde); margin: 10px 0 2px; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .ed-item { border-top: 1px solid #eef2ef; padding: 10px 0; display: grid; grid-template-columns: 62px 70px 1fr 40px; gap: 6px; }
+  .ed-item:first-of-type { border-top: 0; }
+  .ed-item .ed-prod { grid-column: 1 / -1; font-weight: 700; }
+  .ed-item.sem-qtd .ed-qtd { border-color: var(--amarelo); background: var(--amarelo-claro); }
+  .ed-item button { color: var(--vermelho); font-size: 20px; border-radius: 10px; }
+  .btn-add { color: var(--verde); font-weight: 700; padding: 10px 0 0; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); z-index: 60;
+    background: #15231b; color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: .2s; max-width: 90vw; text-align: center; }
+  .toast.mostra { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-linha">
+    <img src="icon-192.png" alt="Frutisabor">
+    <h1>Pedidos <small>Frutisabor</small></h1>
+    <button class="btn-novo" data-act="novo">+ Novo pedido</button>
+  </div>
+  <nav class="abas">
+    <button data-act="aba" data-aba="abertos" class="ativa">Pedidos <span class="conta" id="n-abertos">0</span></button>
+    <button data-act="aba" data-aba="concluidos">Concluídos <span class="conta" id="n-concluidos">0</span></button>
+  </nav>
+</header>
+<div class="faixa" id="faixa"></div>
+
+<main id="lista"><div class="vazio">Carregando…</div></main>
+
+<!-- editor de pedido -->
+<section class="editor" id="editor">
+  <div class="editor-topo">
+    <button data-act="ed-voltar" id="ed-voltar">‹ Voltar</button>
+    <h2 id="ed-titulo">Novo pedido</h2>
+    <button data-act="ed-fechar">Fechar</button>
+  </div>
+  <div class="editor-corpo" id="ed-corpo"></div>
+  <div class="editor-pe" id="ed-pe"></div>
+</section>
+
+<div class="fundo-modal" id="fundo-modal"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ler = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? padrao; } catch (e) { return padrao; } };
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('mostra');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('mostra'), 3200);
+}
+
+/* ---------- leitura da mensagem do WhatsApp ---------- */
+function lerItem(t) {
+  let origem = '';
+  const mo = t.match(/\(([^()]*)\)\s*$/);
+  if (mo) { origem = mo[1].trim(); t = t.slice(0, mo.index).trim(); }
+  let produto = t, qtd = '', unid = '';
+  const i = t.lastIndexOf(':');
+  if (i > -1) {
+    produto = t.slice(0, i).trim();
+    const q = t.slice(i + 1).trim();
+    const mq = q.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+    if (mq) { qtd = mq[1].replace(/^0+(?=\d)/, ''); unid = mq[2].trim(); }
+    else { unid = q; }
+  }
+  const grupo = (!origem || /fruti\s*sabor/i.test(origem)) ? 'box' : 'parceiro';
+  origem = origem.replace(/\s*[—–-]\s*an+a\s+compra.*$/i, '').trim();
+  if (grupo === 'box' || /^parceiros?$/i.test(origem)) origem = '';
+  return { id: novoId(), produto, qtd, unid, grupo, origem, checado: false, outro: '' };
+}
+
+function lerMensagem(txt) {
+  const r = { numero: '', cabecalho: '', cliente: '', recebe: '', entrega: '', itens: [], alertas: [], obs: [], totais: '' };
+  for (let linha of String(txt).split(/\r?\n/)) {
+    linha = linha.replace(/^\[\d{1,2}:\d{2},\s*[\d\/]+\]\s*[^:]{1,40}:\s*/, '').replace(/\*/g, '').trim();
+    if (!linha) continue;
+    let m;
+    if (!r.numero && (m = linha.match(/pedido\D{0,30}?(\d{1,8})/i))) {
+      r.numero = m[1];
+      r.cabecalho = linha.slice(m.index + m[0].length).replace(/^\s*[—–\-:·|]\s*/, '').trim();
+      continue;
+    }
+    if ((m = linha.match(/^cliente\s*:\s*(.+)$/i))) {
+      const p = m[1].split(/\s*[—–-]\s*recebe\s*:?\s*/i);
+      r.cliente = p[0].trim(); if (p[1]) r.recebe = p[1].trim();
+      continue;
+    }
+    if ((m = linha.match(/^recebe\s*:\s*(.+)$/i))) { r.recebe = m[1].trim(); continue; }
+    if ((m = linha.match(/^entrega\s*:\s*(.+)$/i))) { r.entrega = m[1].trim(); continue; }
+    if (/⚠|aguardando pagamento|n[ãa]o separar/i.test(linha)) { r.alertas.push(linha.replace(/^[⚠️\s]+/, '')); continue; }
+    if ((m = linha.match(/^\d{1,3}\s*[-–—.)]\s*(.+)$/)) || (m = linha.match(/^[-•▪·]\s*(.+:.+)$/))) { r.itens.push(lerItem(m[1])); continue; }
+    if (/R\$/.test(linha)) { r.totais = r.totais ? r.totais + ' · ' + linha : linha; continue; }
+    r.obs.push(linha);
+  }
+  return r;
+}
+
+/* ---------- dados ---------- */
+const cfg = window.FS_CONFIG || {};
+const db = supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+
+let pedidos = ler('fs_pedidos', []);   // último estado conhecido do servidor
+let fila = ler('fs_fila', []);          // marcações ainda não enviadas
+let aba = 'abertos';
+let carregou = false;
+let semConexao = false;
+
+function aplicar(p, op) {
+  if (op.tipo === 'item') { const it = (p.itens || []).find((i) => i.id === op.itemId); if (it) Object.assign(it, op.patch); }
+  else Object.assign(p, op.patch);
+}
+function visao() {
+  const copia = JSON.parse(JSON.stringify(pedidos));
+  for (const op of fila) { const p = copia.find((x) => x.id === op.pedidoId); if (p) aplicar(p, op); }
+  return copia;
+}
+function atualizarFaixa() {
+  const f = $('#faixa');
+  if (fila.length && semConexao) f.textContent = `Sem conexão — ${fila.length} marcação(ões) serão enviadas quando o sinal voltar`;
+  else if (semConexao) f.textContent = 'Sem conexão — mostrando os últimos pedidos carregados';
+  else f.textContent = '';
+  f.classList.toggle('mostra', !!f.textContent);
+}
+function setConexao(ok) { semConexao = !ok; atualizarFaixa(); }
+
+async function carregar() {
+  const { data, error } = await db.from('pedidos').select('*').order('criado_em', { ascending: true });
+  if (error) { setConexao(false); carregou = true; render(); return; }
+  pedidos = data; carregou = true; guardar('fs_pedidos', pedidos);
+  setConexao(true); render();
+}
+
+function enfileirar(op) { fila.push(op); guardar('fs_fila', fila); render(); processarFila(); }
+
+let processando = false, retentar;
+async function processarFila() {
+  if (processando) return;
+  processando = true; clearTimeout(retentar);
+  try {
+    while (fila.length) {
+      const op = fila[0];
+      const agora = new Date().toISOString();
+      let erro = null;
+      if (op.tipo === 'item') {
+        const r = await db.from('pedidos').select('itens').eq('id', op.pedidoId).maybeSingle();
+        erro = r.error;
+        if (!erro && r.data) {
+          const itens = r.data.itens || [];
+          const it = itens.find((i) => i.id === op.itemId);
+          if (it) {
+            Object.assign(it, op.patch);
+            erro = (await db.from('pedidos').update({ itens, atualizado_em: agora }).eq('id', op.pedidoId)).error;
+          }
+        }
+      } else {
+        erro = (await db.from('pedidos').update({ ...op.patch, atualizado_em: agora }).eq('id', op.pedidoId)).error;
+      }
+      if (erro && !erro.code) { setConexao(false); break; }           // sem rede: tenta de novo depois
+      if (erro) toast('Não foi possível salvar uma marcação');         // erro definitivo: descarta
+      else { const p = pedidos.find((x) => x.id === op.pedidoId); if (p) aplicar(p, op); }
+      fila.shift(); guardar('fs_fila', fila);
+    }
+    if (!fila.length) { guardar('fs_pedidos', pedidos); if (semConexao) carregar(); }
+  } finally { processando = false; }
+  atualizarFaixa();
+  if (fila.length) retentar = setTimeout(processarFila, 5000);
+}
+
+/* ---------- regras ---------- */
+function diasUteisDesde(iso) {
+  const d = new Date(iso); d.setHours(0, 0, 0, 0);
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  let n = 0;
+  while (d < hoje) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) n++; }
+  return n;
+}
+const concluidoVisivel = (p) => !p.concluido_em || diasUteisDesde(p.concluido_em) <= 2;
+const qtdTxt = (it) => [it.qtd, it.unid].filter(Boolean).join(' ');
+const destacar = (s) => esc(s).replace(/(\d+\s*[ºo°]\s*hor[áa]rio|urgente)/gi, '<mark>$1</mark>');
+function quando(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* ---------- telas ---------- */
+function htmlItem(p, it) {
+  const extra = [];
+  if (it.origem) extra.push(`<span class="origem">${esc(it.origem)}</span>`);
+  if (it.outro) extra.push(`<span class="pego">Pego em: ${esc(it.outro)}</span>`);
+  extra.push(`<button class="btn-outro" data-act="outro" data-p="${p.id}" data-i="${it.id}">${it.outro ? 'alterar fornecedor' : 'peguei em outro fornecedor'}</button>`);
+  return `<li class="item ${it.checado ? 'ok' : ''}" data-act="check" data-p="${p.id}" data-i="${it.id}" role="checkbox" aria-checked="${!!it.checado}">
+    <span class="check">${CHECK_SVG}</span>
+    <span class="qtd">${esc(it.qtd || '–')}<small>${esc(it.unid)}</small></span>
+    <span class="nome"><span>${esc(it.produto)}</span></span>
+    <span class="item-extra">${extra.join('')}</span>
+  </li>`;
+}
+function htmlAvisos(p) {
+  return (p.avisos || []).map((a) => `<div class="aviso ${a.tipo === 'alerta' ? 'alerta' : 'obs'}">${a.tipo === 'alerta' ? '⚠️ ' : ''}${esc(a.texto)}</div>`).join('');
+}
+function htmlTopo(p) {
+  return `<div class="card-topo">
+    ${p.numero ? `<span class="card-num">Nº ${esc(p.numero)}</span>` : ''}
+    <button class="btn-menu" data-act="menu" data-p="${p.id}" aria-label="Opções do pedido">⋯</button>
+    <h2>${esc(p.cliente || 'Cliente não informado')}</h2>
+    ${p.recebe ? `<p>Recebe: <b>${esc(p.recebe)}</b></p>` : ''}
+    ${p.entrega ? `<p>🚚 ${destacar(p.entrega)}</p>` : ''}
+    ${p.cabecalho ? `<p class="sit">${esc(p.cabecalho)}</p>` : ''}
+  </div>`;
+}
+function htmlAberto(p) {
+  const itens = p.itens || [];
+  const feitos = itens.filter((i) => i.checado).length;
+  const grupo = (g, titulo) => {
+    const l = itens.filter((i) => (i.grupo || 'box') === g);
+    return l.length ? `<section class="grupo ${g}"><h3>${titulo} · ${l.length}</h3><ul class="itens">${l.map((i) => htmlItem(p, i)).join('')}</ul></section>` : '';
+  };
+  return `<article class="card">
+    ${htmlTopo(p)}
+    <div class="progresso ${itens.length && feitos === itens.length ? 'completo' : ''}"><span>${feitos}/${itens.length} itens</span><div class="barra"><i style="width:${itens.length ? (feitos / itens.length) * 100 : 0}%"></i></div></div>
+    ${htmlAvisos(p)}
+    ${grupo('box', 'Nosso box')}
+    ${grupo('parceiro', 'Parceiro')}
+    ${p.totais ? `<div class="totais">${esc(p.totais)}</div>` : ''}
+    <div class="card-acoes"><button class="btn verde" data-act="concluir" data-p="${p.id}">Concluir pedido</button></div>
+  </article>`;
+}
+function htmlConcluido(p) {
+  const itens = p.itens || [];
+  const faltou = itens.filter((i) => !i.checado).length;
+  return `<article class="card feito">
+    ${htmlTopo(p)}
+    <div class="progresso"><span class="feito-quando">Concluído em ${quando(p.concluido_em)}</span></div>
+    ${faltou ? `<div class="aviso alerta" style="background:var(--vermelho-claro);border-color:var(--vermelho);color:var(--vermelho)">${faltou} item(ns) saíram sem check</div>` : ''}
+    <ul class="lista-feita">${itens.map((i) => `<li class="${i.checado ? '' : 'faltou'}">
+      <span class="v">${i.checado ? '✓' : '✕'}</span>
+      <span><b>${esc(qtdTxt(i))}</b> ${esc(i.produto)} ${i.checado ? '' : '<span class="etq">FALTOU</span>'} ${i.outro ? `<em>· pego em: ${esc(i.outro)}</em>` : ''}</span>
+    </li>`).join('')}</ul>
+    ${p.totais ? `<div class="totais">${esc(p.totais)}</div>` : ''}
+    <div class="card-acoes"><button class="btn contorno" data-act="reabrir" data-p="${p.id}">Reabrir pedido</button></div>
+  </article>`;
+}
+function render() {
+  const v = visao();
+  const abertos = v.filter((p) => p.status !== 'concluido');
+  const concluidos = v.filter((p) => p.status === 'concluido' && concluidoVisivel(p))
+    .sort((a, b) => String(b.concluido_em).localeCompare(String(a.concluido_em)));
+  $('#n-abertos').textContent = abertos.length;
+  $('#n-concluidos').textContent = concluidos.length;
+  document.querySelectorAll('.abas button').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
+  const lista = $('#lista');
+  if (!carregou && !pedidos.length) { lista.innerHTML = '<div class="vazio">Carregando…</div>'; return; }
+  if (aba === 'abertos') {
+    lista.innerHTML = abertos.length ? abertos.map(htmlAberto).join('')
+      : '<div class="vazio"><b>Nenhum pedido em aberto</b>Quando sair um pedido, toque em “+ Novo pedido” e cole a mensagem.</div>';
+  } else {
+    lista.innerHTML = concluidos.length ? concluidos.map(htmlConcluido).join('')
+      : '<div class="vazio"><b>Nenhum pedido concluído</b>Os pedidos concluídos ficam aqui por 2 dias úteis.</div>';
+  }
+}
+
+/* ---------- modal ---------- */
+function abrirModal(html, centro) { const m = $('#modal'); m.className = 'modal' + (centro ? ' centro' : ''); m.innerHTML = html; $('#fundo-modal').classList.add('aberto'); }
+function fecharModal() { $('#fundo-modal').classList.remove('aberto'); $('#modal').innerHTML = ''; }
+
+function modalConcluir(p) {
+  const faltam = (p.itens || []).filter((i) => !i.checado);
+  abrirModal(`
+    <div class="icone">🚗</div>
+    <h2>Confira se todos os itens estão no carro</h2>
+    <p>Pedido ${p.numero ? 'Nº ' + esc(p.numero) + ' — ' : ''}${esc(p.cliente || '')}</p>
+    ${faltam.length ? `<div class="faltam"><b>${faltam.length} item(ns) sem check:</b><ul>${faltam.map((i) => `<li>${esc(qtdTxt(i))} ${esc(i.produto)}</li>`).join('')}</ul></div>
+      <button class="btn verde" data-act="fechar-modal">Voltar e conferir</button>
+      <button class="btn perigo" data-act="confirmar-concluir" data-p="${p.id}">Continuar mesmo assim</button>`
+    : `<p><b>Todos os ${p.itens.length} itens estão marcados.</b></p>
+      <button class="btn verde" data-act="confirmar-concluir" data-p="${p.id}">Sim, está tudo no carro</button>
+      <button class="btn liso" data-act="fechar-modal">Voltar</button>`}
+  `, true);
+}
+function modalOutro(p, it) {
+  abrirModal(`
+    <h2>Peguei em outro fornecedor</h2>
+    <p><b>${esc(qtdTxt(it))} ${esc(it.produto)}</b></p>
+    <label class="campo"><span>Onde você pegou?</span><input id="outro-txt" value="${esc(it.outro)}" placeholder="Ex.: Box 14 do João" autocomplete="off"></label>
+    <button class="btn verde" data-act="salvar-outro" data-p="${p.id}" data-i="${it.id}">Salvar e marcar como pego</button>
+    ${it.outro ? `<button class="btn perigo" data-act="limpar-outro" data-p="${p.id}" data-i="${it.id}">Remover essa anotação</button>` : ''}
+    <button class="btn liso" data-act="fechar-modal">Cancelar</button>
+  `);
+  setTimeout(() => { const i = $('#outro-txt'); if (i) i.focus(); }, 50);
+}
+function modalMenu(p) {
+  abrirModal(`
+    <h2>${p.numero ? 'Pedido Nº ' + esc(p.numero) : 'Pedido'}</h2>
+    <p>${esc(p.cliente || '')}</p>
+    <button class="btn contorno" data-act="editar" data-p="${p.id}">Editar pedido</button>
+    <button class="btn perigo" data-act="excluir" data-p="${p.id}">Excluir pedido</button>
+    <button class="btn liso" data-act="fechar-modal">Cancelar</button>
+  `);
+}
+function modalExcluir(p) {
+  abrirModal(`
+    <h2>Excluir este pedido?</h2>
+    <p>${p.numero ? 'Nº ' + esc(p.numero) + ' — ' : ''}${esc(p.cliente || '')}<br>Ele some de todos os celulares e não dá para desfazer.</p>
+    <button class="btn perigo" data-act="confirmar-excluir" data-p="${p.id}">Sim, excluir</button>
+    <button class="btn liso" data-act="fechar-modal">Cancelar</button>
+  `, true);
+}
+
+/* ---------- editor (novo pedido / editar) ---------- */
+let rasc = null;       // rascunho em edição
+let etapa = 'colar';   // 'colar' | 'previa'
+let textoColado = '';
+
+function abrirEditorNovo() { rasc = null; etapa = 'colar'; textoColado = ''; desenharEditor(); $('#editor').classList.add('aberto'); setTimeout(() => $('#colar') && $('#colar').focus(), 50); }
+function abrirEditorExistente(p) {
+  rasc = {
+    id: p.id, numero: p.numero || '', cabecalho: p.cabecalho || '', cliente: p.cliente || '', recebe: p.recebe || '', entrega: p.entrega || '',
+    itens: JSON.parse(JSON.stringify(p.itens || [])), totais: p.totais || '', mensagem_original: p.mensagem_original || '',
+    alertas: (p.avisos || []).filter((a) => a.tipo === 'alerta').map((a) => a.texto).join('\n'),
+    obs: (p.avisos || []).filter((a) => a.tipo !== 'alerta').map((a) => a.texto).join('\n'),
+  };
+  etapa = 'previa'; desenharEditor(); $('#editor').classList.add('aberto');
+}
+function fecharEditor() { $('#editor').classList.remove('aberto'); rasc = null; }
+
+function htmlEdItem(it, idx) {
+  return `<div class="ed-item ${it.qtd ? '' : 'sem-qtd'}" data-idx="${idx}">
+    <input class="ed-prod" data-campo="produto" value="${esc(it.produto)}" placeholder="Produto" aria-label="Produto">
+    <input class="ed-qtd" data-campo="qtd" value="${esc(it.qtd)}" placeholder="Qtd" inputmode="decimal" aria-label="Quantidade">
+    <input data-campo="unid" value="${esc(it.unid)}" placeholder="cx" aria-label="Unidade">
+    <select data-campo="grupo" aria-label="Onde pegar">
+      <option value="box" ${it.grupo !== 'parceiro' ? 'selected' : ''}>Nosso box</option>
+      <option value="parceiro" ${it.grupo === 'parceiro' ? 'selected' : ''}>Parceiro</option>
+    </select>
+    <button data-act="ed-remover" data-idx="${idx}" aria-label="Remover item">✕</button>
+  </div>`;
+}
+function desenharEditor() {
+  const corpo = $('#ed-corpo'), pe = $('#ed-pe');
+  $('#ed-voltar').style.visibility = (etapa === 'previa' && rasc && !rasc.id) ? 'visible' : 'hidden';
+  if (etapa === 'colar') {
+    $('#ed-titulo').textContent = 'Novo pedido';
+    corpo.innerHTML = `<p class="dica">Cole aqui a mensagem do pedido que a Celina mandou no grupo.</p>
+      <textarea id="colar" placeholder="PEDIDO DE VENDA Nº …&#10;Cliente: …&#10;Entrega: …&#10;&#10;1- Goiaba 6 kg: 01 cx (Frutisabor)&#10;2- …">${esc(textoColado)}</textarea>`;
+    pe.innerHTML = '<button class="btn verde" data-act="ed-ler">Ler pedido</button>';
+    return;
+  }
+  $('#ed-titulo').textContent = rasc.id ? 'Editar pedido' : 'Confira o pedido';
+  const existente = !rasc.id && rasc.numero && pedidos.find((p) => String(p.numero) === String(rasc.numero).trim());
+  const semQtd = rasc.itens.filter((i) => !i.qtd).length;
+  corpo.innerHTML = `
+    ${existente ? `<div class="nota atencao">O pedido Nº ${esc(rasc.numero)} já existe. Ao salvar, ele será atualizado e os checks já dados continuam.</div>` : ''}
+    ${!rasc.id ? `<div class="nota info">Li ${rasc.itens.length} item(ns). Confira com a mensagem antes de salvar.</div>` : ''}
+    ${semQtd ? `<div class="nota atencao">${semQtd} item(ns) sem quantidade — confira os campos em amarelo.</div>` : ''}
+    <div class="bloco">
+      <h3>Pedido</h3>
+      <label class="campo"><span>Cliente</span><input data-r="cliente" value="${esc(rasc.cliente)}"></label>
+      <div class="duas">
+        <label class="campo"><span>Nº do pedido</span><input data-r="numero" value="${esc(rasc.numero)}" inputmode="numeric"></label>
+        <label class="campo"><span>Quem recebe</span><input data-r="recebe" value="${esc(rasc.recebe)}"></label>
+      </div>
+      <label class="campo"><span>Entrega</span><textarea data-r="entrega" rows="2">${esc(rasc.entrega)}</textarea></label>
+      <label class="campo"><span>Situação</span><input data-r="cabecalho" value="${esc(rasc.cabecalho)}"></label>
+    </div>
+    <div class="bloco">
+      <h3>Itens (${rasc.itens.length})</h3>
+      <div id="ed-itens">${rasc.itens.map(htmlEdItem).join('')}</div>
+      <button class="btn-add" data-act="ed-add">+ Adicionar item</button>
+    </div>
+    <div class="bloco">
+      <h3>Avisos e valores</h3>
+      <label class="campo"><span>Avisos em amarelo (ex.: não separar ainda) — um por linha</span><textarea data-r="alertas" rows="2">${esc(rasc.alertas)}</textarea></label>
+      <label class="campo"><span>Observações — uma por linha</span><textarea data-r="obs" rows="2">${esc(rasc.obs)}</textarea></label>
+      <label class="campo"><span>Valores</span><input data-r="totais" value="${esc(rasc.totais)}"></label>
+    </div>`;
+  pe.innerHTML = `<button class="btn verde" data-act="ed-salvar" id="ed-salvar">${rasc.id ? 'Salvar alterações' : 'Salvar pedido'}</button>`;
+}
+
+// mantém os checks já dados quando o item não mudou
+function mesclarItens(novos, antigos) {
+  const usados = new Set();
+  return novos.map((n) => {
+    const a = antigos.find((x) => !usados.has(x.id) && (x.id === n.id || norm(x.produto) === norm(n.produto)));
+    if (!a) return { ...n, checado: false, outro: '' };
+    usados.add(a.id);
+    const igual = norm(a.produto) === norm(n.produto) && norm(a.qtd) === norm(n.qtd) && norm(a.unid) === norm(n.unid);
+    return { ...n, id: a.id, checado: igual ? !!a.checado : false, outro: igual ? (a.outro || '') : '' };
+  });
+}
+
+async function salvarRascunho() {
+  const itens = rasc.itens.map((i) => ({ ...i, produto: i.produto.trim(), qtd: String(i.qtd).trim(), unid: String(i.unid).trim() })).filter((i) => i.produto);
+  if (!itens.length) { toast('Adicione pelo menos um item'); return; }
+  if (!rasc.cliente.trim()) { toast('Informe o cliente'); return; }
+  const linhas = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const registro = {
+    numero: String(rasc.numero).trim() || null, cabecalho: rasc.cabecalho.trim(), cliente: rasc.cliente.trim(), recebe: rasc.recebe.trim(),
+    entrega: rasc.entrega.trim(), totais: rasc.totais.trim(), mensagem_original: rasc.mensagem_original || null,
+    avisos: [...linhas(rasc.alertas).map((texto) => ({ tipo: 'alerta', texto })), ...linhas(rasc.obs).map((texto) => ({ tipo: 'obs', texto }))],
+    atualizado_em: new Date().toISOString(),
+  };
+  const botao = $('#ed-salvar'); botao.disabled = true; botao.textContent = 'Salvando…';
+  try {
+    let atual = null;
+    if (rasc.id) {
+      const r = await db.from('pedidos').select('id, itens, status').eq('id', rasc.id).maybeSingle();
+      if (r.error) throw r.error; atual = r.data;
+    } else if (registro.numero) {
+      const r = await db.from('pedidos').select('id, itens, status').eq('numero', registro.numero).maybeSingle();
+      if (r.error) throw r.error; atual = r.data;
+    }
+    let erro, msg;
+    if (atual) {
+      registro.itens = mesclarItens(itens, atual.itens || []);
+      if (!rasc.id) { registro.status = 'aberto'; registro.concluido_em = null; }   // colou de novo: volta para Pedidos
+      erro = (await db.from('pedidos').update(registro).eq('id', atual.id)).error;
+      msg = rasc.id ? 'Pedido atualizado' : `Pedido Nº ${registro.numero} atualizado`;
+    } else {
+      registro.itens = itens.map((i) => ({ ...i, checado: false, outro: '' }));
+      erro = (await db.from('pedidos').insert(registro)).error;
+      msg = 'Pedido salvo';
+    }
+    if (erro) throw erro;
+    fecharEditor(); aba = 'abertos'; toast(msg); await carregar();
+  } catch (e) {
+    botao.disabled = false; botao.textContent = rasc && rasc.id ? 'Salvar alterações' : 'Salvar pedido';
+    toast(e && e.code ? 'Erro ao salvar: ' + (e.message || e.code) : 'Sem conexão — não foi possível salvar. Tente de novo.');
+  }
+}
+
+/* ---------- eventos ---------- */
+const achar = (id) => visao().find((p) => p.id === id);
+
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) { if (ev.target.id === 'fundo-modal') fecharModal(); return; }
+  const act = el.dataset.act;
+  const p = el.dataset.p ? achar(el.dataset.p) : null;
+  const it = p && el.dataset.i ? (p.itens || []).find((i) => i.id === el.dataset.i) : null;
+
+  switch (act) {
+    case 'aba': aba = el.dataset.aba; render(); window.scrollTo(0, 0); break;
+    case 'novo': abrirEditorNovo(); break;
+    case 'check': if (it) enfileirar({ tipo: 'item', pedidoId: p.id, itemId: it.id, patch: { checado: !it.checado } }); break;
+    case 'outro': if (it) modalOutro(p, it); break;
+    case 'salvar-outro': {
+      const txt = $('#outro-txt').value.trim();
+      if (!txt) { toast('Escreva onde você pegou'); break; }
+      fecharModal(); enfileirar({ tipo: 'item', pedidoId: p.id, itemId: it.id, patch: { outro: txt, checado: true } }); break;
+    }
+    case 'limpar-outro': fecharModal(); enfileirar({ tipo: 'item', pedidoId: p.id, itemId: it.id, patch: { outro: '' } }); break;
+    case 'concluir': if (p) modalConcluir(p); break;
+    case 'confirmar-concluir':
+      fecharModal(); enfileirar({ tipo: 'pedido', pedidoId: p.id, patch: { status: 'concluido', concluido_em: new Date().toISOString() } });
+      toast('Pedido concluído'); break;
+    case 'reabrir':
+      enfileirar({ tipo: 'pedido', pedidoId: p.id, patch: { status: 'aberto', concluido_em: null } });
+      aba = 'abertos'; render(); toast('Pedido reaberto'); break;
+    case 'menu': if (p) modalMenu(p); break;
+    case 'editar': fecharModal(); if (p) abrirEditorExistente(p); break;
+    case 'excluir': if (p) modalExcluir(p); break;
+    case 'confirmar-excluir': {
+      fecharModal();
+      const { error } = await db.from('pedidos').delete().eq('id', p.id);
+      if (error) { toast('Não foi possível excluir — verifique a conexão'); break; }
+      fila = fila.filter((o) => o.pedidoId !== p.id); guardar('fs_fila', fila);
+      toast('Pedido excluído'); carregar(); break;
+    }
+    case 'fechar-modal': fecharModal(); break;
+
+    case 'ed-fechar': fecharEditor(); break;
+    case 'ed-voltar': etapa = 'colar'; desenharEditor(); break;
+    case 'ed-ler': {
+      textoColado = $('#colar').value;
+      if (!textoColado.trim()) { toast('Cole a mensagem do pedido primeiro'); break; }
+      const r = lerMensagem(textoColado);
+      if (!r.itens.length) { toast('Não encontrei itens. As linhas dos itens começam com “1- ”, “2- ”…'); }
+      rasc = { ...r, id: null, alertas: r.alertas.join('\n'), obs: r.obs.join('\n'), mensagem_original: textoColado };
+      etapa = 'previa'; desenharEditor(); $('#ed-corpo').scrollTop = 0; break;
+    }
+    case 'ed-add': rasc.itens.push({ id: novoId(), produto: '', qtd: '', unid: 'cx', grupo: 'box', origem: '', checado: false, outro: '' }); desenharEditor();
+      { const ins = document.querySelectorAll('.ed-prod'); ins[ins.length - 1].focus(); } break;
+    case 'ed-remover': rasc.itens.splice(Number(el.dataset.idx), 1); desenharEditor(); break;
+    case 'ed-salvar': salvarRascunho(); break;
+  }
+});
+
+// campos do editor → rascunho
+$('#ed-corpo').addEventListener('input', (ev) => {
+  if (!rasc) return;
+  const t = ev.target;
+  if (t.dataset.r) { rasc[t.dataset.r] = t.value; return; }
+  const linha = t.closest('.ed-item');
+  if (linha && t.dataset.campo) {
+    const it = rasc.itens[Number(linha.dataset.idx)];
+    it[t.dataset.campo] = t.value;
+    if (t.dataset.campo === 'grupo' && t.value === 'box') it.origem = '';
+    if (t.dataset.campo === 'qtd') linha.classList.toggle('sem-qtd', !t.value.trim());
+  }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.id === 'outro-txt') { const b = document.querySelector('[data-act="salvar-outro"]'); if (b) b.click(); }
+  if (ev.key === 'Escape') fecharModal();
+});
+
+/* ---------- início ---------- */
+render();
+carregar().then(processarFila);
+db.channel('pedidos-ao-vivo')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => carregar())
+  .subscribe();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { carregar(); processarFila(); } });
+window.addEventListener('online', () => { carregar(); processarFila(); });
+setInterval(() => { if (!document.hidden) carregar(); }, 30000);
+</script>
+</body>
+</html>
